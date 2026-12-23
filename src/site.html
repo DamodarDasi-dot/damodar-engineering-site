@@ -1421,6 +1421,8 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
   }
   function pickMode(){
     if(rm.matches||!CSS.supports('overflow','clip')) return '';
+    // short screens (phones held sideways): the pinned drawing would not fit, so show the still layout
+    if(innerHeight<540) return '';
     return innerWidth>=1100?'d':'m';
   }
   function setup(){
