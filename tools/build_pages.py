@@ -7,7 +7,7 @@ logo files used by the service pages, and services/<slug>/index.html.
 import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://damodarengineering.com'
+SITE = 'https://damodarengineering.ae'
 home = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 
