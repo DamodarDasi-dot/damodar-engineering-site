@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://damodarengineering.ae/sitemap.xml
+Sitemap: https://damodarengineering.com/sitemap.xml
