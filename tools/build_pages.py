@@ -1,14 +1,18 @@
-"""Builds the service pages from index.html.
+"""Builds every page of the site from src/site.html.
 
-Run from the project root after changing index.html:  python tools/build_pages.py
-Writes assets/site.css (the home page styles plus service-page styles), the reverse
-logo files used by the service pages, and services/<slug>/index.html.
+src/site.html is the master copy: the whole site as one long page (styles, header, menu,
+footer, scripts and every section). It is not published. Edit it, then run from the
+project root:  python tools/build_pages.py
+That writes assets/site.css, the reverse logo files, the home page (index.html), one page
+per menu item (services/, projects/, about/, capabilities/, process/, contact/) and the
+service detail pages (services/<slug>/index.html).
 """
 import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://damodarengineering.com'
-home = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+home = open(os.path.join(ROOT, 'src', 'site.html'), encoding='utf-8').read()
+PAGE_IDS = ['services', 'projects', 'about', 'capabilities', 'process', 'contact']
 
 
 def between(s, a, b, start=0):
@@ -68,9 +72,22 @@ SVC_CSS = r'''
 .cta-band p{color:#C3C7D6}
 @media (max-width:880px){.svc-hero-in,.svc-two{grid-template-columns:1fr}}
 @media (max-width:420px){.svc-proj{grid-template-columns:1fr}}
+
+/* one page per menu item */
+.nav a[aria-current=page]{color:var(--on-navy);box-shadow:inset 0 -2px 0 var(--gold)}
+.menu-links a[aria-current=page]{color:var(--blue-ink)}
+.page-hero{position:relative;background:var(--canvas);border-bottom:1px solid var(--line);padding:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 28px) 0 clamp(36px,5vw,56px);
+  background-image:linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px);background-size:40px 40px}
+.page-hero h1{font-family:var(--f-display);font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.08;letter-spacing:-.03em;margin:8px 0 14px}
+.page-hero p{margin:0 0 10px;font-size:16.5px;line-height:1.65;color:var(--muted);max-width:64ch}
+.page-hero + section.band{padding-top:clamp(40px,5vw,64px)}
+.explore a.card{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.explore a.card:hover{border-color:var(--blue-ink);transform:translateY(-2px)}
+.explore .card-body p{margin:0;color:var(--muted);line-height:1.6}
+.explore .ex-go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue-ink)}
 '''
 style = between(home, '<style>', '</style>')[len('<style>'):-len('</style>')]
-write('assets/site.css', style.strip() + '\n' + SVC_CSS.lstrip())
+write('assets/site.css', (style.strip() + '\n' + SVC_CSS.lstrip()).replace('url(images/', 'url(/images/'))
 
 # ---------- reverse logo files (navy background) from the header lockup
 tag_svg = between(home, '<svg class="logo logo-tag"', '</svg>')
@@ -87,26 +104,36 @@ assert compact.count('<rect') == 1 and compact != rev
 write('images/logo-reverse.svg', compact + '\n')
 
 # ---------- page chrome copied from the home page, with links pointed back at it
-def rehome(html):
-    return html.replace('href="#top"', 'href="/"').replace('href="#', 'href="/#')
+def relink(html, top=True):
+    """Point links at the menu sections to their own pages."""
+    if top:
+        html = html.replace('href="#top"', 'href="/"')
+    for k in PAGE_IDS:
+        html = html.replace('href="#%s"' % k, 'href="/%s/"' % k)
+    html = html.replace('href="#why"', 'href="/about/#why"').replace('href="#codes"', 'href="/capabilities/#codes"')
+    assert not re.search(r'href="#(%s|why|codes)"' % '|'.join(PAGE_IDS), html)
+    return html
 
 LOGO = ('<picture><source media="(min-width: 881px)" srcset="/images/logo-reverse-tag.svg">'
         '<img class="logo-img" src="/images/logo-reverse.svg" alt="" width="851" height="173"></picture>')
 header = between(home, '<header class="top">', '</header>')
 brand = between(header, '<a class="brand"', '</a>')
-header = rehome(header.replace(brand, '<a class="brand" href="#top" aria-label="Damodar Engineering Design home">' + LOGO + '</a>'))
+header = relink(header.replace(brand, '<a class="brand" href="#top" aria-label="Damodar Engineering Design home">' + LOGO + '</a>'))
 sprite = between(home, '<svg class="sprite"', '</defs></svg>')
-menu = rehome(between(home, '<div class="menu-backdrop"', '</aside>'))
-fabs = rehome(between(home, '<a class="fab-quote"', '</button>', home.index('</aside>')))
+menu = relink(between(home, '<div class="menu-backdrop"', '</aside>'))
+fabs = relink(between(home, '<a class="fab-quote"', '</button>', home.index('</aside>')))
 footer = between(home, '<footer>', '</footer>')
 flogo = between(footer, '<svg class="logo f-logo"', '</svg>')
-footer = rehome(footer.replace(flogo, '<img class="f-logo" src="/images/logo-reverse.svg" alt="" width="851" height="173">'))
+footer = relink(footer.replace(flogo, '<img class="f-logo" src="/images/logo-reverse.svg" alt="" width="851" height="173">'))
 js_menu = between(home, "(function(){\n  var hdr=document.querySelector('.top')", '\n})();')
 js_fab = between(home, '(function(){\n  // phones: floating', '\n})();')
-js_fab = js_fab.replace("[document.querySelector('.hero3-ctas'),document.getElementById('contact'),document.querySelector('footer')]",
-                        "[document.querySelector('.svc-hero-ctas'),document.querySelector('.cta-band'),document.querySelector('footer')]")
 assert '.svc-hero-ctas' in js_fab
 fonts = between(home, '<link rel="preconnect" href="https://fonts.googleapis.com">', 'display=swap">')
+
+def mark(html, k):
+    """Highlight the menu item of the page being viewed."""
+    return html.replace('<a href="/%s/">' % k, '<a href="/%s/" aria-current="page">' % k)
+
 
 # ---------- facts reused from the home page
 def project(ref):
@@ -114,7 +141,7 @@ def project(ref):
              if '<span class="eyebrow">Ref ' + ref + '</span>' in a]
     assert len(found) == 1, ref
     art = re.sub(r'^<article class="card" data-c="[a-z0-9]+">\s*(<!--.*?-->)?', '', found[0], flags=re.S)[:-len('</article>')]
-    link = '<a href="/#projects">All project experience →</a>'
+    link = '<a href="/projects/">All project experience →</a>'
     if '<div class="card-foot code"><span class="status">' in art:
         art = art[:art.rindex('</div>')] + link + '</div>'
     else:
@@ -187,7 +214,7 @@ for p in PAGES:
     url = '%s/services/%s/' % (SITE, p['slug'])
     crumbs = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
-        {'@type': 'ListItem', 'position': 2, 'name': 'Services', 'item': SITE + '/#services'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Services', 'item': SITE + '/services/'},
         {'@type': 'ListItem', 'position': 3, 'name': re.sub(r'&amp;', '&', p['crumb']), 'item': url}]}, ensure_ascii=False)
     others = [q for q in PAGES if q is not p]
     steps = ''.join('<li><div><h3>%s</h3><p>%s</p></div></li>' % st for st in stages)
@@ -225,18 +252,18 @@ for p in PAGES:
 <a class="skip" href="#main">Skip to content</a>
 {sprite}
 
-{header}
+{mark(header, 'services')}
 
 <main id="top">
 <span id="main" tabindex="-1"></span>
 <section class="svc-hero" aria-labelledby="svc-title">
   <div class="wrap svc-hero-in">
     <div>
-      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#services">Services</a></li><li aria-current="page">{p['crumb']}</li></ol></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/services/">Services</a></li><li aria-current="page">{p['crumb']}</li></ol></nav>
       <span class="code eyebrow">Design service</span>
       <h1 id="svc-title">{p['h1']}</h1>
       <div class="svc-intro"><p>{p['intro'][0]}</p><p>{p['intro'][1]}</p></div>
-      <div class="svc-hero-ctas"><a class="b3 primary" href="/#contact">Request a Quote</a><a class="b3 secondary" href="/#projects">View Project Experience</a></div>
+      <div class="svc-hero-ctas"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="/projects/">View Project Experience</a></div>
     </div>
     <aside class="svc-glance" aria-label="At a glance">
       <svg class="ico svc-ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#{p['icon']}"/></svg>
@@ -277,7 +304,7 @@ for p in PAGES:
   <div class="wrap">
     <div class="sec-head"><span class="code eyebrow">Process</span><h2 id="proc-title">How a project runs</h2><p class="muted">Seven stages from enquiry to documentation and handover.</p></div>
     <ol class="steps">{steps}</ol>
-    <a class="svc-steps-link" href="/#process">See each stage’s inputs, deliverables and review points →</a>
+    <a class="svc-steps-link" href="/process/">See each stage’s inputs, deliverables and review points →</a>
   </div>
 </section>
 
@@ -285,11 +312,11 @@ for p in PAGES:
   <div class="wrap">
     <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p>
       <nav class="rel-svc" aria-label="Other services">{''.join('<a href="/services/%s/">%s →</a>' % (q['slug'], q['crumb']) for q in others)}</nav></div>
-    <div class="cta-acts"><a class="b3 primary" href="/#contact">Request a Quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
+    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
   </div>
 </section>
 </main>
-{menu}
+{mark(menu, 'services')}
 {fabs}
 
 {footer}
@@ -304,3 +331,172 @@ for p in PAGES:
 '''
     write('services/%s/index.html' % p['slug'], page)
 print('built', len(PAGES), 'pages')
+
+
+# ---------- one page per menu item, and a shorter home page
+def section_at(i):
+    """The <section> starting at index i, up to its closing tag (sections are not nested)."""
+    return home[i:home.index('</section>', i) + len('</section>')]
+
+
+SECTIONS = {k: section_at(home.rindex('<section', 0, home.index(' id="%s"' % k))) for k in PAGE_IDS + ['why']}
+for k, v in SECTIONS.items():
+    assert ' id="%s"' % k in v.split('>', 1)[0], k
+collab = section_at(home.index('<section class="band alt">\n  <div class="wrap">\n    <div class="sec-head"><span class="code eyebrow">Collaboration</span>'))
+
+CTA = '''<section class="cta-band" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p></div>
+    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
+  </div>
+</section>'''
+
+
+def lift_head(section):
+    """Move a section's heading block into the page hero; its heading becomes the page's h1."""
+    m = re.search(r'\n *<div class="sec-head"><span class="code eyebrow">(.*?)</span><h2[^>]*>(.*?)</h2>(.*?)</div>(?=\n)', section)
+    body = section[:m.start()] + section[m.end():]
+    body = re.sub(r'^(<section[^>]*?) aria-labelledby="[^"]*"', r'\1', body)
+    return m.group(1), m.group(2), m.group(3), body
+
+
+ABOUT_LEAD = '<p>The design practice, the engineer behind it and why fabricators, EPC contractors and OEMs work with it.</p>'
+SECTION_PAGES = [
+    dict(k='services', name='Services', title='Design Services | Damodar Engineering Design',
+         desc='Compressor, PSA nitrogen, skid, fuel system and tank design for fabricators, EPCs and OEMs in the UAE, GCC and India.',
+         parts=['services', collab]),
+    dict(k='projects', name='Projects', title='Project Experience | Damodar Engineering Design',
+         desc='Selected compressor, mobile fuelling, PSA nitrogen and tank projects with design scope, capacity and governing codes.',
+         parts=['projects']),
+    dict(k='about', name='About', title='About | Damodar Engineering Design',
+         desc='Founder-led mechanical design practice in Sharjah, UAE: drawings checked for fit-up, weld access, lifting and transport.',
+         head=('About', 'About Damodar Engineering Design', ABOUT_LEAD), parts=['about', 'why']),
+    dict(k='capabilities', name='Capabilities', title='Standards &amp; CAD Capabilities | Damodar Engineering Design',
+         desc='The codes and standards, CAD tools and drawing types behind each design package: ASME, API, UL, IEC and ISO.',
+         parts=['capabilities']),
+    dict(k='process', name='Process', title='Design Process | Damodar Engineering Design',
+         desc='Seven stages from enquiry to issued drawings, each with a client input, engineering activity, deliverable and review point.',
+         parts=['process']),
+    dict(k='contact', name='Contact', title='Request a Quote | Damodar Engineering Design',
+         desc='Send your spec or tender for skid, package, tank or fuel system design. Reply within one working day. Sharjah, UAE.',
+         parts=['contact']),
+]
+
+js_main = between(home, "(function(){\n  var btns=document.querySelectorAll('.filters button')", '\n})();')
+assert 'if(form) form.addEventListener' in js_main
+
+
+def page_head(title, desc, url, extra=''):
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Damodar Engineering Design">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE}/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Damodar Engineering Design logo on navy: skid, package and pressure vessel design, Sharjah, UAE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}/images/og-image.png">
+<meta name="theme-color" content="#191A35">
+<link rel="icon" href="/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/images/logo-icon.svg">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+{extra}{fonts}
+<link rel="stylesheet" href="/assets/site.css">
+</head>'''
+
+
+for p in SECTION_PAGES:
+    assert len(p['desc']) < 160, (len(p['desc']), p['k'])
+    url = '%s/%s/' % (SITE, p['k'])
+    parts = [SECTIONS.get(x, x) for x in p['parts']]
+    if 'head' in p:
+        eyebrow, h1, lead = p['head']
+    else:
+        eyebrow, h1, lead, parts[0] = lift_head(parts[0])
+    crumbs = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': p['name'], 'item': url}]}, ensure_ascii=False)
+    body = relink('\n\n'.join(parts) + ('' if p['k'] == 'contact' else '\n\n' + CTA))
+    page = page_head(p['title'], p['desc'], url, '<script type="application/ld+json">%s</script>\n' % crumbs) + f'''
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{sprite}
+
+{mark(header, p['k'])}
+
+<main id="top">
+<span id="main" tabindex="-1"></span>
+<section class="page-hero" aria-labelledby="page-title">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">{p['name']}</li></ol></nav>
+    <span class="code eyebrow">{eyebrow}</span>
+    <h1 id="page-title">{h1}</h1>
+    {lead}
+  </div>
+</section>
+
+{body}
+</main>
+{mark(menu, p['k'])}
+{fabs}
+
+{footer}
+
+<script>
+{js_main}
+
+{js_menu}
+
+{js_fab}
+</script>
+</body>
+</html>
+'''
+    write('%s/index.html' % p['k'], page)
+
+# ---------- home: hero, capability strip, codes and track record, then a guide to the other pages
+EXPLORE_ITEMS = [
+    ('services', 'Design services', 'Compressor, PSA nitrogen, skid, fuel system and tank design, as a full package or a single deliverable.', 'See services'),
+    ('projects', 'Project experience', 'Selected compressor, fuelling station, nitrogen and tank projects, with scope, capacity and codes.', 'See projects'),
+    ('about', 'About', 'A founder-led design office in Sharjah that thinks like the workshop.', 'About us'),
+    ('capabilities', 'Capabilities', 'The codes, CAD tools and drawing types behind each design package.', 'See capabilities'),
+    ('process', 'Process', 'Seven stages from enquiry to issued drawings, with a review point at each.', 'See the process'),
+    ('contact', 'Request a quote', 'Send your spec or tender. I reply within one working day.', 'Contact'),
+]
+EXPLORE = ('<section class="band alt" aria-labelledby="explore-title">\n  <div class="wrap">\n'
+           '    <div class="sec-head"><span class="code eyebrow">Explore</span><h2 id="explore-title">Find what you need</h2>'
+           '<p class="muted">Each part of the practice has its own page.</p></div>\n    <div class="grid g3 explore">\n'
+           + '\n'.join('      <a class="card" href="/%s/"><div class="card-head code"><span class="tag ink">%02d</span></div>'
+                       '<div class="card-body"><h3>%s</h3><p>%s</p><span class="ex-go">%s →</span></div></a>' % (k, i + 1, t, d, g)
+                       for i, (k, t, d, g) in enumerate(EXPLORE_ITEMS))
+           + '\n    </div>\n  </div>\n</section>')
+
+# old links such as damodarengineering.com/#contact open the matching page
+REDIRECT = ("<script>(function(){var h=location.hash.slice(1),m={why:'/about/#why',codes:'/capabilities/#codes'"
+            + ''.join(",%s:'/%s/'" % (k, k) for k in PAGE_IDS)
+            + "};if(m.hasOwnProperty(h))location.replace(m[h])})();</script>\n")
+ms, me = home.index('<main id="top">'), home.index('</main>')
+main = home[ms:me]
+main = main[:main.index('<section class="band alt" id="services">')] + EXPLORE + '\n\n' + CTA + '\n'
+out = home[:ms] + main + home[me:]
+out = re.sub(r'<style>.*?</style>', '<link rel="stylesheet" href="/assets/site.css">', out, count=1, flags=re.S)
+out = out.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + REDIRECT, 1)
+out = out.replace('href="images/', 'href="/images/')
+out = out.replace('<html lang="en">', '<html lang="en">\n<!-- Built by tools/build_pages.py from src/site.html: edit that file, then run the script. -->', 1)
+out = relink(out, top=False)
+assert 'id="rfq"' not in out and 'class="hero3"' in out
+write('index.html', out)
+print('built the home page and', len(SECTION_PAGES), 'section pages')
