@@ -489,7 +489,7 @@ h1,h2{font-family:var(--f-display)}
 /* drawing sheet behind the wireframe */
 .hs-on .hs-sheet{display:block;position:absolute;left:4%;right:0;top:6%;bottom:2%;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;opacity:.55;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
 /* one-time light sweep over the final render */
-.hs-on .hs-sweep{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:url(images/hero-render-1100.webp);mask-image:url(images/hero-render-1100.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.hs-on .hs-sweep{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:url(/images/hero-render-1100.webp);mask-image:url(/images/hero-render-1100.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .hs-sweep i{position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55) 50%,transparent);transform:translateX(-110%);opacity:0}
 .hs-sw .hs-sweep i{animation:hsSweep 1.1s cubic-bezier(.4,0,.2,1) .12s 1 both}
 @keyframes hsSweep{0%{transform:translateX(-110%);opacity:1}100%{transform:translateX(300%);opacity:1}}
@@ -690,6 +690,7 @@ form.card{padding:var(--s5);gap:var(--s4)}
 
 /* contact: Call + WhatsApp actions side by side */
 .acts{display:flex;gap:var(--s2);flex:none}
+.ch-social{flex-wrap:wrap}.acts.social{flex:1 1 100%;flex-wrap:wrap}.acts.social .act{padding:0 12px}
 .menu-foot a{color:var(--ink);text-underline-offset:3px}
 
 /* hero v8.3: pin offset = measured header height (--hdr-real, set by the hero script); content sized to fit short desktop screens */
@@ -935,3 +936,16 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .cta-band p{color:#C3C7D6}
 @media (max-width:880px){.svc-hero-in,.svc-two{grid-template-columns:1fr}}
 @media (max-width:420px){.svc-proj{grid-template-columns:1fr}}
+
+/* one page per menu item */
+.nav a[aria-current=page]{color:var(--on-navy);box-shadow:inset 0 -2px 0 var(--gold)}
+.menu-links a[aria-current=page]{color:var(--blue-ink)}
+.page-hero{position:relative;background:var(--canvas);border-bottom:1px solid var(--line);padding:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 28px) 0 clamp(36px,5vw,56px);
+  background-image:linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px);background-size:40px 40px}
+.page-hero h1{font-family:var(--f-display);font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.08;letter-spacing:-.03em;margin:8px 0 14px}
+.page-hero p{margin:0 0 10px;font-size:16.5px;line-height:1.65;color:var(--muted);max-width:64ch}
+.page-hero + section.band{padding-top:clamp(40px,5vw,64px)}
+.explore a.card{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.explore a.card:hover{border-color:var(--blue-ink);transform:translateY(-2px)}
+.explore .card-body p{margin:0;color:var(--muted);line-height:1.6}
+.explore .ex-go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue-ink)}
