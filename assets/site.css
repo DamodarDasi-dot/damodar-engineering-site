@@ -213,6 +213,14 @@ form.card{padding:20px;gap:14px}
 .note{display:flex;gap:8px;align-items:flex-start;background:var(--recess);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:13px;color:var(--muted)}
 .form-msg{font-size:13px;color:var(--blue-ink)}
 .chan{display:flex;flex-direction:column;gap:10px}
+.quick-ch{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.quick-ch .b3{height:48px}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 14px}
+details.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:var(--blue-ink)}
+details.more .opt{font-weight:400;color:var(--muted);font-size:13px}
+details.more[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+.more-in{display:flex;flex-direction:column;gap:16px;padding-bottom:14px}
+@media (max-width:767px){.quick-ch .b3{flex:1 1 100%;justify-content:center}}
 .ch{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ch>div{min-width:0}
 .ch .v{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere;user-select:all}
@@ -671,6 +679,12 @@ form.card{padding:var(--s5);gap:var(--s4)}
 .hart::before{left:2%;top:2%;border-left-width:1px;border-top-width:1px}
 .hart::after{right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
 @media (max-width:767px){.hero3-sub{font-size:14.5px}}
+/* hero proof line and talk-to-me line */
+.hero3-proof{margin:-6px 0 0;font-size:12.5px;letter-spacing:.06em;color:var(--ink);font-weight:600}
+.hero3-wa{margin:-8px 0 0;font-size:15px;color:var(--muted)}
+.hero3-wa{line-height:2.2}
+.hero3-wa a{color:var(--blue-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media (max-width:767px){.hero3-text .pill3,.hero3-text .hero3-sub{display:none}.hero3-proof{font-size:11.5px;letter-spacing:.04em}}
 
 /* sections: navy About with translucent value panels; consistent card rhythm */
 .values{gap:var(--s4)}
@@ -985,6 +999,15 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .rel-svc a:hover{text-decoration:underline}
 .cta-band .rel-svc a{color:var(--gold)}
 .cta-band p{color:#C3C7D6}
+/* service page FAQ */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq-i{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.faq-i summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.faq-i summary::-webkit-details-marker{display:none}
+.faq-i summary::after{content:"+";font:600 22px/1 var(--f-sans);color:var(--blue-ink);flex:none}
+.faq-i[open] summary::after{content:"\2212"}
+.faq-i h3{margin:0;font-size:16px;font-weight:600;font-family:var(--f-sans);letter-spacing:0}
+.faq-i p{margin:0 0 16px;color:var(--muted);line-height:1.65;max-width:70ch}
 @media (max-width:880px){.svc-hero-in,.svc-two{grid-template-columns:1fr}}
 @media (max-width:420px){.svc-proj{grid-template-columns:1fr}}
 
