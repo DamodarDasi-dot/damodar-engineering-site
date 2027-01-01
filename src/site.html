@@ -927,6 +927,57 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .menu-sub a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 .menu-sub a:hover{color:var(--blue-ink)}
 .ac-links{display:flex;flex-wrap:wrap;column-gap:20px}
+
+/* ---------- transitions (PR 3): page slide, shrinking header, drawn underline, tab glide, growing cards, soft shake, button to tick */
+/* 1 page slide: moving between pages slides the new page in; the header and WhatsApp button stay put */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .top{view-transition-name:site-header}
+  .fab-wa{view-transition-name:site-fab}
+  ::view-transition-old(root){animation:vtOut .2s ease-in both}
+  ::view-transition-new(root){animation:vtIn .38s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes vtOut{to{opacity:0;transform:translateX(-24px)}}
+  @keyframes vtIn{from{opacity:0;transform:translateX(36px)}}
+  .vt-nav .top{animation:none}
+}
+/* 2 shrinking header: the bar and logo get smaller once the page is scrolled */
+.top .wrap{transition:height .3s var(--ease)}
+.brand .logo-img,.brand .logo{transition:height .3s var(--ease)}
+.top.scrolled .wrap{height:64px}
+.top.scrolled .brand .logo-img{height:40px}
+@media (min-width:881px){.top.scrolled .wrap{height:80px}.top.scrolled .brand .logo-img{height:58px}}
+/* 3 drawn underline: a gold line draws in under the menu link you point at; the current page keeps it */
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease)}
+.nav a:hover::after,.nav a:focus-visible::after,.nav a[aria-current=page]::after{transform:scaleX(1);transform-origin:left}
+.nav a[aria-current=page]{box-shadow:none!important}
+/* 4 tab glide: the dark pill slides to the project filter you pick */
+.filters.glide-on{position:relative}
+.filters.glide-on button{position:relative;z-index:1;background:transparent;transition:color .2s ease .05s,border-color .2s}
+.filters.glide-on button[aria-pressed=true]{background:transparent;color:var(--on-navy);border-color:transparent}
+.filters .glide{position:absolute;z-index:0;top:0;left:0;border-radius:var(--r);background:var(--navy);pointer-events:none;transition:transform .35s var(--ease),width .35s var(--ease)}
+/* 5 growing card: project cards grow into place when a filter shows them */
+@media (prefers-reduced-motion:no-preference){
+  #plist .card.grow{animation:cardGrow .4s var(--ease) both;animation-delay:var(--grow-d,0s)}
+  @keyframes cardGrow{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+}
+/* 6 soft shake: a required field left empty gives a small shake */
+@media (prefers-reduced-motion:no-preference){
+  .shake{animation:softShake .42s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes softShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+}
+/* 7 button to tick: the enquiry button turns into a tick once the email is ready */
+#rfq button[type=submit]{position:relative;overflow:hidden}
+#rfq button[type=submit] .tick{display:none}
+#rfq button[type=submit].done{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
+#rfq button[type=submit].done .tick{display:inline-block}
+#rfq button[type=submit] .tick path{stroke-dasharray:24;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+  #rfq button[type=submit].done{animation:btnPop .45s var(--ease)}
+  #rfq button[type=submit].done .tick path{animation:tickDraw .4s .12s ease-out both}
+  @keyframes btnPop{40%{transform:scale(.96)}100%{transform:none}}
+  @keyframes tickDraw{from{stroke-dashoffset:24}}
+}
 </style>
 </head>
 <body>
@@ -1321,8 +1372,16 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
   btns.forEach(function(b){b.addEventListener('click',function(){
     btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
     var f=b.getAttribute('data-f');
-    cards.forEach(function(c){c.hidden=!(f==='all'||c.getAttribute('data-c')===f)});
+    var n=0;
+    cards.forEach(function(c){var show=f==='all'||c.getAttribute('data-c')===f;c.hidden=!show;c.classList.remove('grow');if(show){void c.offsetWidth;c.style.setProperty('--grow-d',Math.min(n++,6)*.05+'s');c.classList.add('grow')}});
+    glide();
   })});
+  // tab glide: one navy pill behind the filters that slides to the pressed one
+  var fbar=document.querySelector('.filters'), pill;
+  function glide(){if(!pill)return;var b=fbar.querySelector('[aria-pressed=true]');if(!b)return;pill.style.width=b.offsetWidth+'px';pill.style.height=b.offsetHeight+'px';pill.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)'}
+  if(fbar){pill=document.createElement('span');pill.className='glide';pill.setAttribute('aria-hidden','true');fbar.insertBefore(pill,fbar.firstChild);
+    var t=pill.style.transition;pill.style.transition='none';fbar.classList.add('glide-on');glide();void pill.offsetWidth;pill.style.transition=t;
+    addEventListener('resize',glide);if(document.fonts)document.fonts.ready.then(glide)}
 
   document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
     var el=document.getElementById(b.getAttribute('data-copy')), t=el.textContent;
@@ -1332,12 +1391,16 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
   })});
 
   var form=document.getElementById('rfq'), st=document.getElementById('q-status');
+  if(form) form.addEventListener('animationend',function(e){e.target.classList.remove('shake')});
   if(form) form.addEventListener('submit',function(e){
     e.preventDefault();
     var bad=[].slice.call(form.querySelectorAll('[required]')).filter(function(i){return !i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value))});
     st.hidden=false;
     [].forEach.call(form.querySelectorAll('[required]'),function(i){if(bad.indexOf(i)>-1)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')});
+    bad.forEach(function(i){i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')});
     if(bad.length){st.textContent='Please fill in your name, a valid email, company and scope.';bad[0].focus();return}
+    var sb=form.querySelector('button[type=submit]');
+    if(sb&&!sb.classList.contains('done')){var label=sb.innerHTML;sb.innerHTML='<svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready';sb.classList.add('done');setTimeout(function(){sb.classList.remove('done');sb.innerHTML=label},4000)}
     var v=function(id){return document.getElementById(id).value.trim()};
     var subject='Design RFQ: '+v('q-type')+' – '+v('q-company');
     var dls=[].map.call(form.querySelectorAll('input[name=deliverables]:checked'),function(i){return i.value}).join(', ');
@@ -1352,6 +1415,8 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 
 (function(){
   var hdr=document.querySelector('.top'), last=window.scrollY, toTop=document.getElementById('to-top');
+  // page slide: the header stays put, so skip its drop-in when a page slide brings the page in
+  addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-nav')});
   window.addEventListener('scroll',function(){
     var y=window.scrollY;
     hdr.classList.toggle('scrolled',y>8);

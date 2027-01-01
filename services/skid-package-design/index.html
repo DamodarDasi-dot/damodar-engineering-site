@@ -183,6 +183,8 @@
 <script>
 (function(){
   var hdr=document.querySelector('.top'), last=window.scrollY, toTop=document.getElementById('to-top');
+  // page slide: the header stays put, so skip its drop-in when a page slide brings the page in
+  addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-nav')});
   window.addEventListener('scroll',function(){
     var y=window.scrollY;
     hdr.classList.toggle('scrolled',y>8);
