@@ -220,8 +220,8 @@ for p in PAGES:
         assert '<span class="tag">' + c in home, c
 
 # Turnaround and pricing answers: fill in once DD confirms them (None leaves the question out).
-TURNAROUND = None
-PRICING = None
+TURNAROUND = 'It depends on the scope of work. Once I have reviewed your specification, I confirm the schedule with the quote, and I work to the target date agreed with you.'
+PRICING = 'Each quote is based on the project requirements: the scope, the deliverables and the schedule. Send your spec and I reply with a quote within one working day.'
 
 
 def faqs(p):
