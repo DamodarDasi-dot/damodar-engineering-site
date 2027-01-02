@@ -3,7 +3,7 @@
 src/site.html is the master copy: the whole site as one long page (styles, header, menu,
 footer, scripts and every section). It is not published. Edit it, then run from the
 project root:  python tools/build_pages.py
-That writes assets/site.css, the reverse logo files, the home page (index.html), one page
+That writes assets/site.css, assets/site.js, sitemap.xml, the reverse logo files, the home page (index.html), one page
 per menu item (services/, projects/, about/, capabilities/, process/, contact/) and the
 service detail pages (services/<slug>/index.html).
 """
@@ -134,10 +134,63 @@ fabs = relink(between(home, '<a class="fab-quote"', '</button>', home.index('</a
 footer = between(home, '<footer>', '</footer>')
 flogo = between(footer, '<svg class="logo f-logo"', '</svg>')
 footer = relink(footer.replace(flogo, '<img class="f-logo" src="/images/logo-reverse.svg" alt="" width="851" height="173">'))
+js_main = between(home, "(function(){\n  var btns=document.querySelectorAll('.filters button')", '\n})();')
 js_menu = between(home, "(function(){\n  var hdr=document.querySelector('.top')", '\n})();')
 js_fab = between(home, '(function(){\n  // phones: floating', '\n})();')
-assert '.svc-hero-ctas' in js_fab
+assert '.svc-hero-ctas' in js_fab and 'if(form) form.addEventListener' in js_main
+SHARED_JS = [js_main, js_menu, js_fab]
+write('assets/site.js', '\n\n'.join(SHARED_JS) + '\n')
 fonts = between(home, '<link rel="preconnect" href="https://fonts.googleapis.com">', 'display=swap">')
+
+LD = '<script type="application/ld+json">%s</script>\n'
+
+
+def page_head(title, desc, url, extra=''):
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Damodar Engineering Design">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE}/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Damodar Engineering Design logo on navy: skid, package and pressure vessel design, Sharjah, UAE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}/images/og-image.png">
+<meta name="theme-color" content="#191A35">
+<link rel="icon" href="/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/images/logo-icon.svg">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+{extra}{fonts}
+<link rel="stylesheet" href="/assets/site.css">
+</head>'''
+
+
+def cta_band(extra=''):
+    """The closing 'Discuss your scope' band; extra goes under its paragraph."""
+    return f'''<section class="cta-band" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p>{extra}</div>
+    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
+  </div>
+</section>'''
+
+
+def plain(t):
+    """Visible text only, for structured data and length checks."""
+    return re.sub(r'<[^>]+>', '', t).replace('&amp;', '&')
+
 
 def mark(html, k):
     """Highlight the menu item of the page being viewed."""
@@ -213,7 +266,6 @@ PAGES = [
 ]
 
 for p in PAGES:
-    plain = lambda t: re.sub(r'<[^>]+>', '', t).replace('&amp;', '&')
     assert len(plain(p['title'])) < 60, p['title']
     assert len(p['desc']) < 160, (len(p['desc']), p['slug'])
     for c in p['codes']:
@@ -245,47 +297,18 @@ def faqs(p):
 for p in PAGES:
     url = '%s/services/%s/' % (SITE, p['slug'])
     qa = faqs(p)
-    plain_t = lambda t: re.sub(r'<[^>]+>', '', t).replace('&amp;', '&')
     faq_ld = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
-        {'@type': 'Question', 'name': plain_t(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain_t(a)}} for q, a in qa]}, ensure_ascii=False)
+        {'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in qa]}, ensure_ascii=False)
     faq_html = ''.join('<details class="faq-i"><summary><h3>%s</h3></summary><p>%s</p></details>' % (q, a) for q, a in qa)
     crumbs = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': 'Services', 'item': SITE + '/services/'},
         {'@type': 'ListItem', 'position': 3, 'name': re.sub(r'&amp;', '&', p['crumb']), 'item': url}]}, ensure_ascii=False)
     others = [q for q in PAGES if q is not p]
+    rel = ('\n      <nav class="rel-svc" aria-label="Other services">'
+           + ''.join('<a href="/services/%s/">%s →</a>' % (q['slug'], q['crumb']) for q in others) + '</nav>')
     steps = ''.join('<li><div><h3>%s</h3><p>%s</p></div></li>' % st for st in stages)
-    page = f'''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{p['title']}</title>
-<meta name="description" content="{p['desc']}">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Damodar Engineering Design">
-<meta property="og:locale" content="en_GB">
-<meta property="og:url" content="{url}">
-<meta property="og:title" content="{p['title']}">
-<meta property="og:description" content="{p['desc']}">
-<meta property="og:image" content="{SITE}/images/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Damodar Engineering Design logo on navy: skid, package and pressure vessel design, Sharjah, UAE">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{p['title']}">
-<meta name="twitter:description" content="{p['desc']}">
-<meta name="twitter:image" content="{SITE}/images/og-image.png">
-<meta name="theme-color" content="#191A35">
-<link rel="icon" href="/images/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/images/logo-icon.svg">
-<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script type="application/ld+json">{crumbs}</script>
-<script type="application/ld+json">{faq_ld}</script>
-{fonts}
-<link rel="stylesheet" href="/assets/site.css">
-</head>
+    page = page_head(p['title'], p['desc'], url, LD % crumbs + LD % faq_ld) + f'''
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {sprite}
@@ -353,24 +376,14 @@ for p in PAGES:
   </div>
 </section>
 
-<section class="cta-band" aria-labelledby="cta-title">
-  <div class="wrap">
-    <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p>
-      <nav class="rel-svc" aria-label="Other services">{''.join('<a href="/services/%s/">%s →</a>' % (q['slug'], q['crumb']) for q in others)}</nav></div>
-    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
-  </div>
-</section>
+{cta_band(rel)}
 </main>
 {mark(menu, 'services')}
 {fabs}
 
 {footer}
 
-<script>
-{js_menu}
-
-{js_fab}
-</script>
+<script src="/assets/site.js"></script>
 </body>
 </html>
 '''
@@ -389,19 +402,13 @@ for k, v in SECTIONS.items():
     assert ' id="%s"' % k in v.split('>', 1)[0], k
 collab = section_at(home.index('<section class="band alt">\n  <div class="wrap">\n    <div class="sec-head"><span class="code eyebrow">Collaboration</span>'))
 
-CTA = '''<section class="cta-band" aria-labelledby="cta-title">
-  <div class="wrap">
-    <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p></div>
-    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
-  </div>
-</section>'''
-
-
 def lift_head(section):
     """Move a section's heading block into the page hero; its heading becomes the page's h1."""
     m = re.search(r'\n *<div class="sec-head"><span class="code eyebrow">(.*?)</span><h2[^>]*>(.*?)</h2>(.*?)</div>(?=\n)', section)
     body = section[:m.start()] + section[m.end():]
     body = re.sub(r'^(<section[^>]*?) aria-labelledby="[^"]*"', r'\1', body)
+    if '<h3' in body and '<h2' not in body.split('<h3', 1)[0]:  # keep the outline h1 > h2 > h3 for screen readers
+        body = body.replace('>', '><h2 class="sr-only">%s</h2>' % m.group(1), 1)
     return m.group(1), m.group(2), m.group(3), body
 
 
@@ -427,40 +434,7 @@ SECTION_PAGES = [
          parts=['contact']),
 ]
 
-js_main = between(home, "(function(){\n  var btns=document.querySelectorAll('.filters button')", '\n})();')
-assert 'if(form) form.addEventListener' in js_main
 
-
-def page_head(title, desc, url, extra=''):
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Damodar Engineering Design">
-<meta property="og:locale" content="en_GB">
-<meta property="og:url" content="{url}">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:image" content="{SITE}/images/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Damodar Engineering Design logo on navy: skid, package and pressure vessel design, Sharjah, UAE">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{SITE}/images/og-image.png">
-<meta name="theme-color" content="#191A35">
-<link rel="icon" href="/images/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/images/logo-icon.svg">
-<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-{extra}{fonts}
-<link rel="stylesheet" href="/assets/site.css">
-</head>'''
 
 
 for p in SECTION_PAGES:
@@ -474,8 +448,8 @@ for p in SECTION_PAGES:
     crumbs = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': p['name'], 'item': url}]}, ensure_ascii=False)
-    body = relink('\n\n'.join(parts) + ('' if p['k'] == 'contact' else '\n\n' + CTA))
-    page = page_head(p['title'], p['desc'], url, '<script type="application/ld+json">%s</script>\n' % crumbs) + f'''
+    body = relink('\n\n'.join(parts) + ('' if p['k'] == 'contact' else '\n\n' + cta_band()))
+    page = page_head(p['title'], p['desc'], url, LD % crumbs) + f'''
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {sprite}
@@ -500,13 +474,7 @@ for p in SECTION_PAGES:
 
 {footer}
 
-<script>
-{js_main}
-
-{js_menu}
-
-{js_fab}
-</script>
+<script src="/assets/site.js"></script>
 </body>
 </html>
 '''
@@ -535,13 +503,23 @@ REDIRECT = ("<script>(function(){var h=location.hash.slice(1),m={why:'/about/#wh
             + "};if(m.hasOwnProperty(h))location.replace(m[h])})();</script>\n")
 ms, me = home.index('<main id="top">'), home.index('</main>')
 main = home[ms:me]
-main = main[:main.index('<section class="band alt" id="services">')] + EXPLORE + '\n\n' + CTA + '\n'
+main = main[:main.index('<section class="band alt" id="services">')] + EXPLORE + '\n\n' + cta_band() + '\n'
 out = home[:ms] + main + home[me:]
 out = re.sub(r'<style>.*?</style>', '<link rel="stylesheet" href="/assets/site.css">', out, count=1, flags=re.S)
 out = out.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + REDIRECT, 1)
 out = out.replace('href="images/', 'href="/images/')
 out = out.replace('<html lang="en">', '<html lang="en">\n<!-- Built by tools/build_pages.py from src/site.html: edit that file, then run the script. -->', 1)
+for js in SHARED_JS:
+    assert out.count(js) == 1
+    out = out.replace(js + '\n', '')
+out = out.replace('<script>\n\n\n', '<script src="/assets/site.js"></script>\n<script>\n')
+assert out.count('/assets/site.js') == 1
 out = relink(out, top=False)
 assert 'id="rfq"' not in out and 'class="hero3"' in out
 write('index.html', out)
 print('built the home page and', len(SECTION_PAGES), 'section pages')
+
+# ---------- sitemap: always the same list as the pages built above
+paths = ['/'] + ['/%s/' % p['k'] for p in SECTION_PAGES] + ['/services/%s/' % p['slug'] for p in PAGES]
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE, x) for x in paths) + '</urlset>\n')
