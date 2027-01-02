@@ -19,7 +19,7 @@ def test_phone_menu(open_page, path):
     assert page.is_hidden('#menu')
 
 
-@pytest.mark.parametrize('button,count', [('comp', 2), ('fuel', 2), ('n2', 1), ('tank', 1), ('all', 6)])
+@pytest.mark.parametrize('button,count', [('comp', 2), ('n2', 1), ('tank', 1), ('all', 4)])
 def test_project_filters(open_page, button, count):
     page = open_page('projects/')
     page.click('#f-' + button)
@@ -76,3 +76,10 @@ def test_built_pages_are_up_to_date(tmp_path):
         if f.suffix in ('.html', '.css', '.js', '.svg', '.xml') or f.name == '_headers':
             rel = f.relative_to(copy)
             assert f.read_bytes() == (ROOT / rel).read_bytes(), '%s is out of date: run python tools/build_pages.py' % rel
+
+
+@pytest.mark.parametrize('words', ['Emarat', 'Maser', '25+ tanks', '>25+<', 'track record', '7 fuel', '6+ y', 'API 650'])
+def test_removed_claims_stay_out(words):
+    """DD's decision, January 2027: these are not shown on the company site."""
+    for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), *ROOT.glob('services/*/index.html'), ROOT / 'src/site.html']:
+        assert words.lower() not in f.read_text(encoding='utf-8').lower(), '%s in %s' % (words, f.name)

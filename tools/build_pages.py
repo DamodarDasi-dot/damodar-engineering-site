@@ -215,6 +215,23 @@ assert len(stages) == 7, len(stages)
 DISCLAIMER = 'Applicable codes depend on the project specification and agreed scope; listing a code does not imply certification.'
 assert DISCLAIMER in home
 
+
+def related(p):
+    """The 'Related project experience' band; nothing when the service lists no projects."""
+    if not p['projects']:
+        return ''
+    return f'''<section class="band alt" aria-labelledby="proj-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="code eyebrow">Project experience</span><h2 id="proj-title">Related project experience</h2><p class="muted">Projects delivered as lead/senior design engineer in previous roles.</p></div>
+    <div class="grid svc-proj">
+      {(chr(10) + '      ').join(project(r) for r in p['projects'])}
+    </div>
+  </div>
+</section>
+
+'''
+
+
 PAGES = [
  dict(slug='compressor-package-design', icon='i-comp', crumb='Compressor package design',
       title='Compressor Package Design UAE | Damodar Engineering Design',
@@ -233,7 +250,7 @@ PAGES = [
              'Each skid is designed with the workshop in mind. Base frames, drip trays and lifting lugs, valve and instrument access, centre of gravity and transport are checked in the model before drawings are issued, so fewer questions reach the shop floor.'],
       scope=['3D SolidWorks modelling &amp; GA', 'Fabrication, welding &amp; assembly drawings', 'Piping isometrics &amp; BOM schedules', 'Base frames, drip trays &amp; lifting lugs', 'Beam selection, gussets &amp; anchor layouts', 'Pump baseplates &amp; vibration pads'],
       deliver=['3D assembly model', 'GA drawings', 'Fabrication &amp; assembly drawings', 'Piping isometrics &amp; BOM', 'Base frame fabrication drawings', 'Weight &amp; CoG report'],
-      codes=['ASME B31.3', 'ASME B16.5', 'ASME B16.9'], projects=['C-03', 'P-01', 'F-07'], faq=('Can you design just the base frame or just the piping?', 'Yes. Each service runs as a complete skid package or as a single deliverable, such as a base frame, piping isometrics or a BOM, that plugs into your own team’s model and drawings.')),
+      codes=['ASME B31.3', 'ASME B16.5', 'ASME B16.9'], projects=['C-03', 'P-01'], faq=('Can you design just the base frame or just the piping?', 'Yes. Each service runs as a complete skid package or as a single deliverable, such as a base frame, piping isometrics or a BOM, that plugs into your own team’s model and drawings.')),
  dict(slug='psa-nitrogen-package-design', icon='i-psa', crumb='PSA nitrogen package design',
       title='PSA Nitrogen Package Design | Damodar Engineering Design',
       desc='PSA nitrogen package design for fabricators and OEMs: CMS generator integration, air receivers, N₂ buffer vessels and valve skids, fabrication-ready.',
@@ -248,21 +265,21 @@ PAGES = [
       desc='Fuel system design support for UAE fabricators: mobile fuelling stations, fuel skids and tanks, with GA, fit-out and fabrication drawings. Design only.',
       h1='Fuel system &amp; mobile fuelling station design',
       intro=['Fuel system design for mobile fuelling stations, fuel skids and storage tanks: 20 ft and 40 ft containerised stations, dual-compartment tanks with spill containment, Stage 1 vapour recovery and ATG integration, issued as GA, fit-out and fabrication drawings.',
-             'Experience includes the Emarat 40 ft mobile fuelling unit (42,600 L gross, commissioned in the UAE) and a Maser portable fuelling unit for a commercial fleet, from a track record of seven fuel station units and more than 25 tanks from 500 L to 60 kL. Zone layout drawings are based on the client’s area classification, and codes such as UL 142 and UL 2085 are applied as the project specifies.'],
+             'Every system is engineered to order, to the project specification. Zone layout drawings are based on the client’s area classification, and codes such as UL 142 and UL 2085 are applied as the project specifies.'],
       scope=['20 ft &amp; 40 ft containerised stations', 'Dual-compartment tanks with spill containment', 'Stage 1 vapour recovery &amp; ATG', 'Single &amp; double-wall fuel tanks', 'Baffles, vortex breakers &amp; hydrotest fixtures', 'Zone layout drawings based on the client’s area classification'],
       deliver=['Station GA &amp; fit-out drawings', 'Tank &amp; containment drawings', 'Zone layout drawings', 'Fabrication drawings', 'BOM'],
-      codes=['UL 142', 'UL 2085', 'IEC 60079', 'ATEX 2014/34/EU', 'ADR', 'TRAKHEES'], projects=['F-01', 'F-07'], faq=('Do you do the hazardous area classification?', 'No. Zone layout drawings are based on the client’s area classification. I then lay out the station, tanks, dispensers and containment to suit it, to the codes the project specifies.')),
+      codes=['UL 142', 'UL 2085', 'IEC 60079', 'ATEX 2014/34/EU', 'ADR', 'TRAKHEES'], projects=[], faq=('Do you do the hazardous area classification?', 'No. Zone layout drawings are based on the client’s area classification. I then lay out the station, tanks, dispensers and containment to suit it, to the codes the project specifies.')),
  dict(slug='tank-and-vessel-design', icon='i-tank', crumb='Tank &amp; vessel design',
       title='Tank &amp; Vessel Design UAE | Damodar Engineering Design',
       desc='Tank and vessel design support for UAE fabricators: fuel tanks, nozzle orientations, hydrotest fixtures, fabrication drawings and BOMs. You build, I design.',
       h1='Storage tank &amp; pressure vessel design',
       intro=['Storage tank and pressure vessel design for fabricators, EPC contractors and equipment OEMs in the UAE, the GCC and India: single and double-wall fuel tanks, filter vessels and heavy tanks, issued as fabrication drawings, nozzle orientation drawings, hydrotest fixture details and weight, BOM and centre of gravity reports.',
-             'The track record covers more than 25 tanks from 500 L to 60 kL, including a 6,000 L filter vessel with heavy tanks at 8.0 bar design pressure. Shell and dished-head sizing is coordinated with the vessel designer, while nozzles, manways, baffles, vortex breakers, hydrotest fixtures and transport tie-downs are detailed for the workshop.'],
+             'Every tank and vessel is engineered to order, to the project specification. Shell and dished-head sizing is coordinated with the vessel designer, while nozzles, manways, baffles, vortex breakers, hydrotest fixtures and transport tie-downs are detailed for the workshop.'],
       scope=['Single &amp; double-wall fuel tanks', 'Nozzles &amp; manways; shell/head sizing coordinated with the vessel designer', 'Baffles, vortex breakers &amp; hydrotest fixtures', 'Nozzle orientations &amp; transport tie-downs', 'Weight, BOM &amp; centre of gravity'],
       deliver=['Fabrication drawings', 'Nozzle orientation drawings', 'Hydrotest fixture details', 'Weight, BOM &amp; CoG'],
-      codes=['UL 142', 'UL 2085', 'ASME VIII Div 1', 'API 650 · vertical atmospheric'],
-      codes_note='UL 142 and UL 2085 apply to horizontal fuel tanks, ASME VIII Div 1 to pressure vessels, and API 650 only to vertical atmospheric tanks.',
-      projects=['S-01', 'F-01'], faq=('Do you do the pressure vessel calculations?', 'Shell and dished-head sizing is coordinated with the vessel designer. I detail nozzles, manways, baffles, vortex breakers, hydrotest fixtures and tie-downs, and issue the fabrication drawings, BOM and centre of gravity.')),
+      codes=['UL 142', 'UL 2085', 'ASME VIII Div 1'],
+      codes_note='UL 142 and UL 2085 apply to fuel tanks, and ASME VIII Div 1 to pressure vessels.',
+      projects=['S-01'], faq=('Do you do the pressure vessel calculations?', 'Shell and dished-head sizing is coordinated with the vessel designer. I detail nozzles, manways, baffles, vortex breakers, hydrotest fixtures and tie-downs, and issue the fabrication drawings, BOM and centre of gravity.')),
 ]
 
 for p in PAGES:
@@ -352,16 +369,7 @@ for p in PAGES:
   </div>
 </section>
 
-<section class="band alt" aria-labelledby="proj-title">
-  <div class="wrap">
-    <div class="sec-head"><span class="code eyebrow">Project experience</span><h2 id="proj-title">Related project experience</h2><p class="muted">Projects delivered as lead/senior design engineer in previous roles.</p></div>
-    <div class="grid svc-proj">
-      {(chr(10) + '      ').join(project(r) for r in p['projects'])}
-    </div>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="proc-title">
+{related(p)}<section class="band" aria-labelledby="proc-title">
   <div class="wrap">
     <div class="sec-head"><span class="code eyebrow">Process</span><h2 id="proc-title">How a project runs</h2><p class="muted">Seven stages from enquiry to documentation and handover.</p></div>
     <ol class="steps">{steps}</ol>
@@ -418,7 +426,7 @@ SECTION_PAGES = [
          desc='Outsourced design for fabricators, EPCs and OEMs: compressor, PSA nitrogen, skid, fuel system and tank packages. Design only, not fabrication.',
          parts=['services', collab]),
     dict(k='projects', name='Projects', title='Project Experience | Damodar Engineering Design',
-         desc='Selected compressor, mobile fuelling, PSA nitrogen and tank projects with design scope, capacity and governing codes.',
+         desc='Selected compressor, PSA nitrogen and tank projects with design scope, capacity and governing codes.',
          parts=['projects']),
     dict(k='about', name='About', title='About | Damodar Engineering Design',
          desc='Founder-led mechanical design practice in Sharjah, UAE: drawings checked for fit-up, weld access, lifting and transport.',
@@ -483,7 +491,7 @@ for p in SECTION_PAGES:
 # ---------- home: hero, capability strip, codes and track record, then a guide to the other pages
 EXPLORE_ITEMS = [
     ('services', 'Design services', 'Compressor, PSA nitrogen, skid, fuel system and tank design, as a full package or a single deliverable.', 'See services'),
-    ('projects', 'Project experience', 'Selected compressor, fuelling station, nitrogen and tank projects, with scope, capacity and codes.', 'See projects'),
+    ('projects', 'Project experience', 'Selected compressor, nitrogen and tank projects, with scope, capacity and codes.', 'See projects'),
     ('about', 'About', 'A founder-led design office in Sharjah that thinks like the workshop.', 'About us'),
     ('capabilities', 'Capabilities', 'The codes, CAD tools and drawing types behind each design package.', 'See capabilities'),
     ('process', 'Process', 'Seven stages from enquiry to issued drawings, with a review point at each.', 'See the process'),
