@@ -14,4 +14,7 @@ every section). It is not published. Edit it, then rebuild all pages:
 
     python tools/build_pages.py
 
-Commit the regenerated files with your change.
+This also writes `assets/site.css`, `assets/site.js` and `sitemap.xml`. Commit the regenerated files with your change.
+
+`_headers` sets browser caching and security headers on Cloudflare. Pictures are cached for a week,
+so give a changed picture a new file name.

@@ -52,6 +52,8 @@
   --gold-text:#E3B567; --blueprint:#6E9FE0; --blue:var(--gold); --blue-ink:var(--gold-text); --amber:var(--gold); --on-navy:#FFFFFF; --navy-muted:#AEB3C9; color-scheme:dark}
 
 *{box-sizing:border-box}
+/* .card and others set display, which would otherwise beat the hidden attribute (project filters) */
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:104px}
 body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--f-sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
@@ -91,7 +93,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 @media (prefers-reduced-motion:no-preference){
   .rise{animation:rise .55s ease-out both}
-  .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}.d5{animation-delay:.05s}
+  .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
   @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 }
 .codes-strip{background:var(--surface);border-bottom:1px solid var(--line);padding-block:26px 30px;display:flex;flex-direction:column;gap:16px}
@@ -108,8 +110,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero3-wash{position:absolute;inset:0 0 auto;height:620px;background:linear-gradient(to bottom,color-mix(in srgb,var(--navy) 6%,var(--canvas)),color-mix(in srgb,var(--navy) 3%,var(--canvas)) 55%,transparent);pointer-events:none}
 .streaks{position:absolute;top:0;left:0;width:358px;height:483px;max-width:60vw;pointer-events:none;opacity:.9}
 .hero3-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding-block:clamp(56px,9vw,104px) 8px;max-width:1100px}
-.pill3{display:inline-flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--surface);border:2px solid var(--surface);box-shadow:0 8px 24px color-mix(in srgb,var(--navy) 14%,transparent);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
-.badge3{background:var(--gold);color:var(--on-gold);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+
 .hero3 h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:700;letter-spacing:-.045em;line-height:1;max-width:14ch;color:var(--ink)}
 .hero3 h1 .hl{background:linear-gradient(135deg,var(--navy) 0%,var(--blue-ink) 60%);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-theme="dark"] .hero3 h1 .hl{background-image:linear-gradient(135deg,#FFFFFF,var(--blue))}
@@ -193,7 +194,7 @@ section.alt{background:var(--recess);border-block:1px solid var(--line)}
 .sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:32px;max-width:680px}
 .sec-head h2{font-size:clamp(1.6rem,3vw,2.15rem);font-weight:700}
 .grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,1fr)}
+
 .g3{grid-template-columns:repeat(3,1fr)}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0}
@@ -270,8 +271,8 @@ footer{background:var(--navy);color:var(--on-navy);padding-block:56px 28px}
 .f-tag{margin-top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .f-desc{margin-top:10px;max-width:42ch;font-size:14px;line-height:1.6;color:var(--navy-muted)}
 .f-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-.f-list,.f-links{list-style:none;margin:0;padding:0}
-.f-list li{font-size:14px;line-height:1.5;color:var(--navy-muted);padding-block:5px}
+.f-links{list-style:none;margin:0;padding:0}
+
 .f-links a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--on-navy);text-decoration:none;overflow-wrap:anywhere}
 .f-links a:hover{color:var(--gold)}
 .f-loc{font-size:14px;color:var(--navy-muted);margin-top:4px}
@@ -281,7 +282,7 @@ footer{background:var(--navy);color:var(--on-navy);padding-block:56px 28px}
 /* responsive */
 @media (max-width:1080px){
   .journey{grid-template-columns:repeat(3,1fr)}
-  .g4{grid-template-columns:repeat(2,1fr)}
+  
   .steps{grid-template-columns:repeat(4,1fr)}
   .steps li:nth-child(4){border-right:0}
   .steps li:nth-child(-n+4){border-bottom:1px solid var(--line)}
@@ -289,7 +290,7 @@ footer{background:var(--navy);color:var(--on-navy);padding-block:56px 28px}
 @media (max-width:880px){
   .nav{display:none}
   .hero .wrap,.contact{grid-template-columns:1fr}
-  .g3,.g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr}
   .stats .wrap{grid-template-columns:1fr 1fr}
   .stat:nth-child(2){border-right:0}
   .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -297,7 +298,7 @@ footer{background:var(--navy);color:var(--on-navy);padding-block:56px 28px}
 }
 @media (max-width:560px){
   .journey{grid-template-columns:1fr}
-  .g4,.row2{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
   .steps li{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:flex-start;gap:12px}
   .steps li::before{flex:none}
@@ -320,7 +321,7 @@ html{scroll-padding-top:124px}
 /* header v3: full-bleed bar like the reference, menu behind a grid icon */
 .top{padding-top:0;background:var(--surface);border-bottom:1px solid var(--line);transition:transform .32s ease,box-shadow .2s;color:var(--ink)}
 .top.scrolled{box-shadow:0 6px 24px -12px color-mix(in srgb,var(--navy) 35%,transparent)}
-.top.hide{transform:translateY(calc(-100% - env(safe-area-inset-top,0px)))}
+
 .top .wrap{max-width:none;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:76px;padding-left:max(clamp(16px,3vw,48px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,3vw,48px),env(safe-area-inset-right,0px))}
 @media (min-width:881px){.top .wrap{height:104px}}
 .top .nav,.top .btn{display:none!important}
@@ -358,7 +359,7 @@ body::before{display:none}
 html{scroll-padding-top:calc(var(--hdr-h) + 16px)}
 
 /* header v5: one-line glass bar, always visible */
-.top.hide{transform:none!important}
+
 @media (min-width:881px){
   .top .nav{display:flex!important;flex:1;justify-content:center;gap:clamp(4px,1.2vw,18px)}
   .top .btn{display:inline-flex!important}
@@ -495,8 +496,7 @@ h1,h2{font-family:var(--f-display)}
 .hero3-text .hero3-lead,.hero3-lead{font-family:var(--f-sans);font-size:clamp(16px,1.12vw,18px);line-height:1.72;font-weight:400;color:var(--muted);max-width:52ch}
 .hero3-in{gap:clamp(24px,3vw,56px)}
 .hero3-text{gap:26px!important}
-.pill3{font-size:13px}
-.badge3{font-size:10.5px;letter-spacing:.14em}
+
 .b3{font-size:16px;height:52px;padding:0 24px;letter-spacing:.005em}
 .hero3-by{letter-spacing:.12em;font-size:11px}
 .sec-head h2{font-weight:700;letter-spacing:-.03em}
@@ -659,7 +659,6 @@ form.card{padding:var(--s5);gap:var(--s4)}
 .ch{border-radius:var(--r);box-shadow:var(--sh-1)}
 .ch .act{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:var(--r-sm);transition:background .15s,border-color .15s}
 .ch .act:not(.solid):hover{border-color:var(--blue-ink)}
-.pill3{min-height:44px}
 
 /* about (navy): translucent panels, fine borders */
 .about-card{border-radius:calc(var(--r) + 4px);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
@@ -717,7 +716,7 @@ form.card{padding:var(--s5);gap:var(--s4)}
 .hero3-wa{margin:-8px 0 0;font-size:15px;color:var(--muted)}
 .hero3-wa{line-height:2.2}
 .hero3-wa a{color:var(--blue-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-@media (max-width:767px){.hero3-text .pill3,.hero3-text .hero3-sub{display:none}.hero3-proof{font-size:11.5px;letter-spacing:.04em}}
+@media (max-width:767px){.hero3-text .hero3-sub{display:none}.hero3-proof{font-size:11.5px;letter-spacing:.04em}}
 
 /* sections: navy About with translucent value panels; consistent card rhythm */
 .values{gap:var(--s4)}
@@ -764,7 +763,7 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .menu-btn .mi-close{display:none}
 .menu-btn[aria-expanded="true"] .mi-open{display:none}
 .menu-btn[aria-expanded="true"] .mi-close{display:inline}
-.pill-tag{display:none}
+
 .fab-quote{display:none}
 @media (max-width:880px){
   .menu-btn{width:44px;height:44px}
@@ -775,10 +774,10 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 @media (max-width:767px){
   :root{--fab-b:max(16px,env(safe-area-inset-bottom,0px));--fab-r:max(16px,env(safe-area-inset-right,0px));--fab-sh:0 10px 24px -8px rgba(25,26,53,.4),0 2px 6px rgba(25,26,53,.12)}
   /* tagline chip replaces the "Design partner" pill text */
-  .pill3{padding:0 14px;gap:8px;max-width:100%}
-  .pill3 .badge3,.pill3 .pill-txt{display:none}
-  .pill-tag{display:inline;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
-  .pill-tag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:1px}
+  
+  
+  
+  
   /* hero: left-aligned, shorter lines, stacked full-width buttons */
   .hero3-in,.hero3-text{text-align:left}
   .hero3-text{align-items:flex-start!important}
@@ -1004,7 +1003,7 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .sec-head h2,.about h2{font-weight:600}
 .stat b{font-weight:600}
 .about-card h3,.value h3,.card h3,.journey h3,.steps h3,.why-item h3,.cap-h,.pipe h3,.hs-cap .hs-t,.cap-go{font-weight:600}
-.code,.btn,.b3,.badge3,.filters button,.spec dt,.field label,.ch .act,.fs legend,.f-tag,.f-h,.feat b,.hc-t,.p-note,.hero3-by,.hero3-proof{text-transform:none;letter-spacing:0}
+.code,.btn,.b3,.filters button,.spec dt,.field label,.ch .act,.fs legend,.f-tag,.f-h,.feat b,.hc-t,.p-note,.hero3-by,.hero3-proof{text-transform:none;letter-spacing:0}
 .code,.spec dt,.fs legend,.f-h,.p-note{font-size:12px;font-weight:500}
 .feat b{font-size:15px;font-weight:600}
 .hero3-by{font-size:12px;color:var(--muted)}
@@ -1408,7 +1407,7 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
         <p class="f-loc">Sharjah, UAE</p>
       </div>
     </div>
-    <p class="copy">© 2026 Damodar Engineering Design</p>
+    <p class="copy">© 2027 Damodar Engineering Design</p>
   </div>
 </footer>
 
@@ -1460,16 +1459,15 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 })();
 
 (function(){
-  var hdr=document.querySelector('.top'), last=window.scrollY, toTop=document.getElementById('to-top');
+  var hdr=document.querySelector('.top'), toTop=document.getElementById('to-top');
   // page slide: the header stays put, so skip its drop-in when a page slide brings the page in
   addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-nav')});
   window.addEventListener('scroll',function(){
     var y=window.scrollY;
     hdr.classList.toggle('scrolled',y>8);
-    
-    last=y; toTop.hidden=y<600;
+    toTop.hidden=y<600;
   },{passive:true});
-  toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
   var menu=document.getElementById('menu'), bd=document.getElementById('menu-backdrop'), openB=document.getElementById('menu-open'), closeB=document.getElementById('menu-close');
   // the header toggle stays above the drawer: three lines when closed, a cross when open
   function setMenu(on){menu.hidden=!on;bd.hidden=!on;document.body.classList.toggle('menu-open',on);document.body.style.overflow=on?'hidden':'';openB.setAttribute('aria-expanded',on?'true':'false');openB.setAttribute('aria-label',on?'Close menu':'Open menu')}

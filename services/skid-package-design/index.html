@@ -184,43 +184,10 @@
         <p class="f-loc">Sharjah, UAE</p>
       </div>
     </div>
-    <p class="copy">© 2026 Damodar Engineering Design</p>
+    <p class="copy">© 2027 Damodar Engineering Design</p>
   </div>
 </footer>
 
-<script>
-(function(){
-  var hdr=document.querySelector('.top'), last=window.scrollY, toTop=document.getElementById('to-top');
-  // page slide: the header stays put, so skip its drop-in when a page slide brings the page in
-  addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-nav')});
-  window.addEventListener('scroll',function(){
-    var y=window.scrollY;
-    hdr.classList.toggle('scrolled',y>8);
-    
-    last=y; toTop.hidden=y<600;
-  },{passive:true});
-  toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
-  var menu=document.getElementById('menu'), bd=document.getElementById('menu-backdrop'), openB=document.getElementById('menu-open'), closeB=document.getElementById('menu-close');
-  // the header toggle stays above the drawer: three lines when closed, a cross when open
-  function setMenu(on){menu.hidden=!on;bd.hidden=!on;document.body.classList.toggle('menu-open',on);document.body.style.overflow=on?'hidden':'';openB.setAttribute('aria-expanded',on?'true':'false');openB.setAttribute('aria-label',on?'Close menu':'Open menu')}
-  function open(){setMenu(true);var f=menu.querySelector('.menu-links a');if(f)f.focus()}
-  function close(){setMenu(false);openB.focus()}
-  openB.addEventListener('click',function(){menu.hidden?open():close()});
-  window.matchMedia('(min-width: 881px)').addEventListener('change',function(m){if(m.matches&&!menu.hidden)setMenu(false)}); closeB.addEventListener('click',close); bd.addEventListener('click',close);
-  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden)close()});
-})();
-
-(function(){
-  // phones: floating Request quote + WhatsApp step aside while hero buttons, a quote band, the contact form or the footer are on screen
-  var mq=matchMedia('(max-width: 767px)'), seen=new Set(), root=document.documentElement;
-  var targets=[].slice.call(document.querySelectorAll('.hero3-ctas,.svc-hero-ctas,#contact,.cta-band,footer'));
-  function sync(){root.classList.toggle('fab-off',mq.matches&&seen.size>0)}
-  if(!('IntersectionObserver' in window)) return;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});sync()});
-  targets.forEach(function(t){io.observe(t)});
-  mq.addEventListener('change',sync);
-})();
-</script>
+<script src="/assets/site.js"></script>
 </body>
 </html>
