@@ -83,3 +83,28 @@ def test_removed_claims_stay_out(words):
     """DD's decision, January 2027: these are not shown on the company site."""
     for f in [*ROOT.glob('*.html'), *ROOT.glob('*/index.html'), *ROOT.glob('services/*/index.html'), ROOT / 'src/site.html']:
         assert words.lower() not in f.read_text(encoding='utf-8').lower(), '%s in %s' % (words, f.name)
+
+
+@pytest.mark.parametrize('path', ['', 'about/'])
+@pytest.mark.parametrize('scroll', [0, 900])
+def test_logo_never_touches_the_menu(open_page, path, scroll):
+    page = open_page(path, 1366, 900, reduced_motion='reduce')
+    for width in range(881, 1301, 20):
+        page.set_viewport_size({'width': width, 'height': 900})
+        page.evaluate('y => scrollTo(0, y)', scroll)
+        page.wait_for_timeout(350)      # the logo size is animated
+        gap = page.evaluate("""() => {
+            const logo = [...document.querySelectorAll('.top .brand svg, .top .brand img')].filter(e => e.getClientRects().length);
+            return document.querySelector('.top .nav a').getBoundingClientRect().left
+                 - Math.max(...logo.map(e => e.getBoundingClientRect().right));
+        }""")
+        assert gap >= 4, 'logo is %d px from the menu at %d px wide' % (gap, width)
+
+
+def test_phone_held_sideways_shows_the_still_hero(open_page):
+    page = open_page('', 844, 390)
+    page.wait_for_selector('.hart.wire-ok')
+    page.wait_for_timeout(1500)
+    assert page.locator('.hero3.hs-on').count() == 0
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.wait_for_selector('.hero3.hs-on')
