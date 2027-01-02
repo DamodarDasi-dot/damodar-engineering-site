@@ -14,7 +14,16 @@ every section). It is not published. Edit it, then rebuild all pages:
 
     python tools/build_pages.py
 
-This also writes `assets/site.css`, `assets/site.js` and `sitemap.xml`. Commit the regenerated files with your change.
+This also writes `assets/site.css`, `assets/site.js`, `assets/home.js`, `sitemap.xml` and `_headers`. Commit the regenerated files with your change.
 
 `_headers` sets browser caching and security headers on Cloudflare. Pictures are cached for a week,
 so give a changed picture a new file name.
+
+## Tests
+
+    pip install -r tests/requirements.txt
+    python -m playwright install chromium
+    python -m pytest tests
+
+They open every page in a real browser (menu, project filters, quote form, hero, security rules, page weight)
+and check links, headings and that the built pages match `src/site.html`. GitHub runs them on every pull request.

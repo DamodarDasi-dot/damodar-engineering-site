@@ -7,3 +7,7 @@ wrangler.jsonc
 .gitignore
 tools
 src
+tests
+.gitattributes
+.pytest_cache
+__pycache__

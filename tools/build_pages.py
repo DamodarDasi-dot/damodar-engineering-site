@@ -3,11 +3,11 @@
 src/site.html is the master copy: the whole site as one long page (styles, header, menu,
 footer, scripts and every section). It is not published. Edit it, then run from the
 project root:  python tools/build_pages.py
-That writes assets/site.css, assets/site.js, sitemap.xml, the reverse logo files, the home page (index.html), one page
+That writes assets/site.css, assets/site.js, assets/home.js, sitemap.xml, _headers, the reverse logo files, the home page (index.html), one page
 per menu item (services/, projects/, about/, capabilities/, process/, contact/) and the
 service detail pages (services/<slug>/index.html).
 """
-import json, os, re
+import base64, hashlib, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://damodarengineering.com'
@@ -140,7 +140,7 @@ js_fab = between(home, '(function(){\n  // phones: floating', '\n})();')
 assert '.svc-hero-ctas' in js_fab and 'if(form) form.addEventListener' in js_main
 SHARED_JS = [js_main, js_menu, js_fab]
 write('assets/site.js', '\n\n'.join(SHARED_JS) + '\n')
-fonts = between(home, '<link rel="preconnect" href="https://fonts.googleapis.com">', 'display=swap">')
+fonts = between(home, '<link rel="preload" href="/assets/fonts/inter.woff2"', 'manrope.woff2" as="font" type="font/woff2" crossorigin>')
 
 LD = '<script type="application/ld+json">%s</script>\n'
 
@@ -512,8 +512,10 @@ out = out.replace('<html lang="en">', '<html lang="en">\n<!-- Built by tools/bui
 for js in SHARED_JS:
     assert out.count(js) == 1
     out = out.replace(js + '\n', '')
-out = out.replace('<script>\n\n\n', '<script src="/assets/site.js"></script>\n<script>\n')
-assert out.count('/assets/site.js') == 1
+home_js = between(out, '<script>\n\n\n', '</script>')
+write('assets/home.js', home_js[len('<script>'):-len('</script>')].strip() + '\n')
+out = out.replace(home_js, '<script src="/assets/site.js"></script>\n<script src="/assets/home.js"></script>')
+assert out.count('/assets/site.js') == 1 and out.count('/assets/home.js') == 1
 out = relink(out, top=False)
 assert 'id="rfq"' not in out and 'class="hero3"' in out
 write('index.html', out)
@@ -523,3 +525,35 @@ print('built the home page and', len(SECTION_PAGES), 'section pages')
 paths = ['/'] + ['/%s/' % p['k'] for p in SECTION_PAGES] + ['/services/%s/' % p['slug'] for p in PAGES]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE, x) for x in paths) + '</urlset>\n')
+
+# ---------- _headers: browser caching and security rules, applied by Cloudflare
+# The home page keeps one small inline script (old #section links); its hash is the only inline script allowed.
+inline = between(REDIRECT, '<script>', '</script>')[len('<script>'):-len('</script>')]
+inline_hash = base64.b64encode(hashlib.sha256(inline.encode('utf-8')).digest()).decode()
+CSP = '; '.join([
+    "default-src 'self'",
+    "script-src 'self' 'sha256-%s' https://static.cloudflareinsights.com" % inline_hash,  # Cloudflare Web Analytics
+    "connect-src 'self' https://cloudflareinsights.com",
+    "style-src 'self' 'unsafe-inline'",  # style="" attributes in the drawings
+    "img-src 'self' data:",
+    "object-src 'none'", "base-uri 'self'", "form-action 'self' mailto:", "frame-ancestors 'self'",
+])
+write('_headers', f"""# Written by tools/build_pages.py: change the rules there.
+/*
+  Content-Security-Policy: {CSP}
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# pictures and fonts rarely change: let browsers keep them (rename a file to force an update sooner)
+/frames/*
+  Cache-Control: public, max-age=604800
+
+/images/*
+  Cache-Control: public, max-age=604800
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+""")

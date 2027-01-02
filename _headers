@@ -1,11 +1,18 @@
+# Written by tools/build_pages.py: change the rules there.
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-XKraHMvaj9m9ujUqDEwtHexO0Ioe5fGpYvefWh/Y6a0=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
-# pictures rarely change: let browsers keep them for a week (rename a file to force an update sooner)
+# pictures and fonts rarely change: let browsers keep them (rename a file to force an update sooner)
 /frames/*
   Cache-Control: public, max-age=604800
 
 /images/*
   Cache-Control: public, max-age=604800
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
