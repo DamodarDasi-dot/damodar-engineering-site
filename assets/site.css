@@ -959,6 +959,31 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
   @keyframes btnPop{40%{transform:scale(.96)}100%{transform:none}}
   @keyframes tickDraw{from{stroke-dashoffset:24}}
 }
+/* Polish pass (unslop): one grid, quiet chrome, no washes or glows, sentence case, lighter headings.
+   Direction: exact, workshop-minded, steady; the drawing office. Moments: the hero package render and the GA sheet. */
+@media (min-width:900px){
+  .hero3-in,.feat{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+.streaks,.about::after{display:none}
+.hero3 h1{font-weight:400}
+.hero3 h1 .hl,:root[data-theme="dark"] .hero3 h1 .hl{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--gold-text);font-weight:600;letter-spacing:-.03em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero3 h1 .hl{background:none;color:var(--gold-text)}}
+.sec-head h2,.about h2{font-weight:600}
+.stat b{font-weight:600}
+.about-card h3,.value h3,.card h3,.journey h3,.steps h3,.why-item h3,.cap-h,.pipe h3,.hs-cap .hs-t,.cap-go{font-weight:600}
+.code,.btn,.b3,.badge3,.filters button,.spec dt,.field label,.ch .act,.fs legend,.f-tag,.f-h,.feat b,.hc-t,.p-note,.hero3-by,.hero3-proof{text-transform:none;letter-spacing:0}
+.code,.spec dt,.fs legend,.f-h,.p-note{font-size:12px;font-weight:500}
+.feat b{font-size:15px;font-weight:600}
+.hero3-by{font-size:12px;color:var(--muted)}
+.btn-blue,.btn-navy,.b3.primary,.b3.primary:hover,.btn-blue:hover,.btn-navy:hover{box-shadow:none;transform:none}
+.btn,.b3{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+.btn:active,.b3:active{transform:scale(.98)}
+.hstack{animation:none!important}
+.marquee{-webkit-mask-image:none;mask-image:none}
+.track{animation:none!important;flex-wrap:wrap;width:auto;justify-content:center;padding-inline:16px}
+.track li[aria-hidden]{display:none}
+.field label,.spec dt,.ch .act,.filters button,.fs legend,.hero3-by,.f-h{font-family:var(--f-sans);font-size:13px;font-weight:500}
+#page-title{font-weight:600}
 /* service pages */
 .brand .logo-img{display:block;height:46px;width:auto;max-width:calc(100vw - 112px)}
 @media (min-width:881px){.brand .logo-img{height:76px;max-width:none}}

@@ -301,7 +301,7 @@ for p in PAGES:
       <span class="code eyebrow">Design service</span>
       <h1 id="svc-title">{p['h1']}</h1>
       <div class="svc-intro"><p>{p['intro'][0]}</p><p>{p['intro'][1]}</p></div>
-      <div class="svc-hero-ctas"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="/projects/">View Project Experience</a></div>
+      <div class="svc-hero-ctas"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="/projects/">View project experience</a></div>
     </div>
     <aside class="svc-glance" aria-label="At a glance">
       <svg class="ico svc-ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#{p['icon']}"/></svg>
@@ -357,7 +357,7 @@ for p in PAGES:
   <div class="wrap">
     <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p>
       <nav class="rel-svc" aria-label="Other services">{''.join('<a href="/services/%s/">%s →</a>' % (q['slug'], q['crumb']) for q in others)}</nav></div>
-    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
+    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
   </div>
 </section>
 </main>
@@ -392,7 +392,7 @@ collab = section_at(home.index('<section class="band alt">\n  <div class="wrap">
 CTA = '''<section class="cta-band" aria-labelledby="cta-title">
   <div class="wrap">
     <div><h2 id="cta-title">Discuss your scope</h2><p>Send your spec or tender and I reply within one working day. NDAs are available for confidential drawings.</p></div>
-    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a Quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
+    <div class="cta-acts"><a class="b3 primary" href="/contact/">Request a quote</a><a class="b3 secondary" href="tel:+971509633421">Call +971 50 963 3421</a></div>
   </div>
 </section>'''
 
@@ -422,7 +422,7 @@ SECTION_PAGES = [
     dict(k='process', name='Process', title='Design Process | Damodar Engineering Design',
          desc='Seven stages from enquiry to issued drawings, each with a client input, engineering activity, deliverable and review point.',
          parts=['process']),
-    dict(k='contact', name='Contact', title='Request a Quote | Damodar Engineering Design',
+    dict(k='contact', name='Contact', title='Request a quote | Damodar Engineering Design',
          desc='Send your spec or tender for skid, package, tank or fuel system design. WhatsApp, call or email; reply within one working day. Sharjah, UAE.',
          parts=['contact']),
 ]
