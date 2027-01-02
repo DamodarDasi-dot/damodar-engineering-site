@@ -796,6 +796,8 @@ html{scroll-padding-top:calc(var(--hdr-real,var(--hdr-h)) + 16px)}
 .card-body.chips{flex-direction:row;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px}
 /* header CTA never wraps */
 .top .btn{white-space:nowrap}
+/* tablets: shrink the logo with the screen so it never reaches the menu */
+@media (min-width:881px) and (max-width:1080px){.top:not(.scrolled) .brand :is(.logo-tag,.logo-img){height:clamp(44px,calc(76px - (1080px - 100vw)*.17),76px)}.top.scrolled .brand :is(.logo-tag,.logo-img){height:44px!important}}
 @media (min-width:881px) and (max-width:1279px){
   .top .nav{gap:0!important}
   .top .nav a{padding-inline:clamp(6px,.9vw,10px);font-size:14px}
